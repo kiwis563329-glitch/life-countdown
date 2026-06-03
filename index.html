@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>남은 시간 — 내 인생 카운트다운</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@300;400;700&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #c8a96e;
+    --accent2: #7b9ea6;
+    --text: #e8e4dc;
+    --muted: #6b6878;
+    --dim: #2a2a3a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Serif KR', serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 100;
+    opacity: 0.4;
+  }
+
+  /* subtle radial glow */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(ellipse, rgba(200,169,110,0.04) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 720px;
+    padding: 40px 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin-top: 12px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── INPUT SECTION ── */
+  .input-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 32px;
+    margin-bottom: 40px;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+
+  .input-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    display: block;
+  }
+
+  .input-group {
+    margin-bottom: 20px;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .age-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--dim);
+  }
+
+  .age-row label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  input[type="number"] {
+    width: 80px;
+    background: var(--bg);
+    border: 1px solid var(--dim);
+    color: var(--accent);
+    font-family: 'DM Mono', monospace;
+    font-size: 20px;
+    font-weight: 400;
+    padding: 10px 12px;
+    border-radius: 2px;
+    outline: none;
+    text-align: center;
+    transition: border-color 0.2s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus { border-color: var(--accent); }
+
+  .age-stepper {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .age-btn {
+    background: var(--dim);
+    border: none;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    width: 28px;
+    height: 28px;
+    border-radius: 2px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+    line-height: 1;
+  }
+
+  .age-btn:hover { background: var(--accent); color: #0a0a0f; }
+
+  input[type="date"] {
+    flex: 1;
+    min-width: 180px;
+    background: var(--bg);
+    border: 1px solid var(--dim);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 16px;
+    padding: 14px 16px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    color-scheme: dark;
+  }
+
+  input[type="date"]:focus {
+    border-color: var(--accent);
+  }
+
+  .start-btn {
+    background: var(--accent);
+    color: #0a0a0f;
+    border: none;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 14px 28px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    white-space: nowrap;
+    letter-spacing: 0.03em;
+  }
+
+  .start-btn:hover { opacity: 0.85; }
+  .start-btn:active { transform: scale(0.98); }
+
+  /* ── COUNTDOWN DISPLAY ── */
+  #countdown-section {
+    display: none;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .quote-line {
+    text-align: center;
+    font-size: 13px;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 36px;
+    line-height: 1.8;
+  }
+
+  /* big number grid */
+  .time-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .time-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .time-block:hover {
+    border-color: var(--dim);
+  }
+
+  .time-block.highlight {
+    border-color: var(--accent);
+    grid-column: 1 / -1;
+  }
+
+  .time-block.highlight::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(200,169,110,0.06) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .time-value {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 300;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1;
+    display: block;
+    margin-bottom: 8px;
+    transition: color 0.3s;
+  }
+
+  .time-block.highlight .time-value {
+    font-size: clamp(36px, 7vw, 64px);
+    color: var(--accent);
+  }
+
+  .time-unit {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* progress bar */
+  .life-progress {
+    margin-top: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .progress-label span {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .progress-label strong {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 400;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 4px;
+    background: var(--dim);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 2px;
+    transition: width 1s linear;
+  }
+
+  /* stat row */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .stat {
+    text-align: center;
+    padding: 16px 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+
+  .stat-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    color: var(--accent2);
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .stat-lbl {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* reset */
+  .reset-btn {
+    display: block;
+    margin: 32px auto 0;
+    background: transparent;
+    border: 1px solid var(--dim);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 10px 24px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .reset-btn:hover {
+    border-color: var(--muted);
+    color: var(--text);
+  }
+
+  /* pulse on tick */
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.6; }
+    100% { opacity: 1; }
+  }
+
+  .ticking { animation: pulse 1s ease infinite; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* decorative line */
+  .deco-line {
+    width: 48px;
+    height: 1px;
+    background: var(--accent);
+    margin: 20px auto;
+    opacity: 0.5;
+  }
+
+  @media (max-width: 480px) {
+    .time-grid { grid-template-columns: 1fr 1fr; }
+    .time-block.highlight { grid-column: 1 / -1; }
+    .stat-row { grid-template-columns: repeat(3, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <p class="eyebrow">MEMENTO MORI</p>
+    <h1>내 인생의<br><em>남은 시간</em></h1>
+    <div class="deco-line"></div>
+    <p class="subtitle" id="main-subtitle">89세까지 · 실시간 카운트다운</p>
+  </header>
+
+  <div class="input-section">
+    <div class="input-group">
+      <label class="input-label">생년월일</label>
+      <div class="input-row">
+        <input type="date" id="birthdate" max="">
+        <button class="start-btn" onclick="startCountdown()">시작하기</button>
+      </div>
+    </div>
+    <div class="age-row">
+      <label>목표 수명</label>
+      <div class="age-stepper">
+        <button class="age-btn" onclick="changeAge(1)">▲</button>
+        <button class="age-btn" onclick="changeAge(-1)">▼</button>
+      </div>
+      <input type="number" id="target-age" value="89" min="1" max="150">
+      <label style="color:var(--accent2); letter-spacing:0.05em; font-size:14px;">세</label>
+    </div>
+  </div>
+
+  <div id="countdown-section">
+    <p class="quote-line" id="quote-line"></p>
+
+    <div class="time-grid">
+      <div class="time-block highlight">
+        <span class="time-value ticking" id="val-hours">—</span>
+        <span class="time-unit">시간 (HOURS)</span>
+      </div>
+      <div class="time-block">
+        <span class="time-value" id="val-days">—</span>
+        <span class="time-unit">일 (DAYS)</span>
+      </div>
+      <div class="time-block">
+        <span class="time-value" id="val-weeks">—</span>
+        <span class="time-unit">주 (WEEKS)</span>
+      </div>
+      <div class="time-block">
+        <span class="time-value" id="val-minutes">—</span>
+        <span class="time-unit">분 (MINUTES)</span>
+      </div>
+      <div class="time-block">
+        <span class="time-value" id="val-seconds">—</span>
+        <span class="time-unit">초 (SECONDS)</span>
+      </div>
+    </div>
+
+    <div class="life-progress">
+      <div class="progress-label">
+        <span>LIFE USED</span>
+        <strong id="pct-label">0%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill" id="bar-fill" style="width:0%"></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat">
+          <span class="stat-val" id="age-now">—</span>
+          <span class="stat-lbl">현재 나이</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val" id="years-left">—</span>
+          <span class="stat-lbl">남은 년</span>
+        </div>
+        <div class="stat">
+          <span class="stat-val" id="months-left">—</span>
+          <span class="stat-lbl">남은 개월</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="reset()">← 다시 입력</button>
+  </div>
+
+</div>
+
+<script>
+  // set max date to today
+  document.getElementById('birthdate').max = new Date().toISOString().split('T')[0];
+
+  // restore from localStorage
+  const saved = localStorage.getItem('life-countdown-dob');
+  const savedAge = localStorage.getItem('life-countdown-age');
+  if (savedAge) document.getElementById('target-age').value = savedAge;
+  if (saved) {
+    document.getElementById('birthdate').value = saved;
+    startCountdown();
+  }
+
+  let ticker = null;
+
+  function changeAge(delta) {
+    const el = document.getElementById('target-age');
+    const v = Math.min(150, Math.max(1, parseInt(el.value || 89) + delta));
+    el.value = v;
+  }
+
+  const quotes = [
+    "지금 이 순간도 흘러가고 있습니다.",
+    "오늘 하루가 남은 시간의 가장 젊은 날입니다.",
+    "시간은 돌아오지 않지만, 지금은 아직 여기 있습니다.",
+    "카운트다운은 끝이 아닌, 지금의 소중함을 말합니다.",
+  ];
+
+  function startCountdown() {
+    const val = document.getElementById('birthdate').value;
+    if (!val) return;
+
+    const dob = new Date(val);
+    if (isNaN(dob)) return;
+
+    const targetAge = parseInt(document.getElementById('target-age').value) || 89;
+
+    localStorage.setItem('life-countdown-dob', val);
+    localStorage.setItem('life-countdown-age', targetAge);
+
+    document.getElementById('main-subtitle').textContent = targetAge + '세까지 · 실시간 카운트다운';
+
+    document.getElementById('quote-line').textContent =
+      quotes[Math.floor(Math.random() * quotes.length)];
+
+    document.querySelector('.input-section').style.display = 'none';
+    document.querySelector('header').style.marginBottom = '24px';
+    const sec = document.getElementById('countdown-section');
+    sec.style.display = 'block';
+
+    if (ticker) clearInterval(ticker);
+    tick(dob, targetAge);
+    ticker = setInterval(() => tick(dob, targetAge), 1000);
+  }
+
+  function tick(dob, targetAge) {
+    const now = new Date();
+    const end = new Date(dob);
+    end.setFullYear(end.getFullYear() + targetAge);
+
+    const diff = end - now; // ms
+
+    if (diff <= 0) {
+      document.getElementById('val-hours').textContent = '0';
+      document.getElementById('val-days').textContent = '0';
+      document.getElementById('val-weeks').textContent = '0';
+      document.getElementById('val-minutes').textContent = '0';
+      document.getElementById('val-seconds').textContent = '0';
+      clearInterval(ticker);
+      return;
+    }
+
+    const totalSec  = Math.floor(diff / 1000);
+    const seconds   = totalSec % 60;
+    const totalMin  = Math.floor(totalSec / 60);
+    const totalHrs  = Math.floor(totalMin / 60);
+    const totalDays = Math.floor(totalHrs / 24);
+    const totalWks  = Math.floor(totalDays / 7);
+
+    document.getElementById('val-hours').textContent   = fmt(totalHrs);
+    document.getElementById('val-days').textContent    = fmt(totalDays);
+    document.getElementById('val-weeks').textContent   = fmt(totalWks);
+    document.getElementById('val-minutes').textContent = fmt(totalMin);
+    document.getElementById('val-seconds').textContent = pad(seconds);
+
+    // progress
+    const totalLifeMs = end - dob;
+    const usedMs = now - dob;
+    const pct = Math.min(100, (usedMs / totalLifeMs) * 100);
+    document.getElementById('bar-fill').style.width = pct.toFixed(4) + '%';
+    document.getElementById('pct-label').textContent = pct.toFixed(2) + '%';
+
+    // age & remaining
+    let ageYears = now.getFullYear() - dob.getFullYear();
+    const mDiff = now.getMonth() - dob.getMonth();
+    if (mDiff < 0 || (mDiff === 0 && now.getDate() < dob.getDate())) ageYears--;
+    document.getElementById('age-now').textContent = ageYears + '세';
+
+    const yearsLeft = targetAge - ageYears;
+    document.getElementById('years-left').textContent = yearsLeft + '년';
+    document.getElementById('months-left').textContent = (yearsLeft * 12) + '개월';
+  }
+
+  function fmt(n) {
+    // add thousand separators
+    return n.toLocaleString('ko-KR');
+  }
+
+  function pad(n) {
+    return String(n).padStart(2, '0');
+  }
+
+  function reset() {
+    if (ticker) clearInterval(ticker);
+    localStorage.removeItem('life-countdown-dob');
+    localStorage.removeItem('life-countdown-age');
+    document.getElementById('birthdate').value = '';
+    document.getElementById('target-age').value = '89';
+    document.querySelector('.input-section').style.display = 'block';
+    document.getElementById('countdown-section').style.display = 'none';
+    document.querySelector('header').style.marginBottom = '56px';
+  }
+</script>
+</body>
+</html>
